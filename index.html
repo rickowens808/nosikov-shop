@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nosikov-Mir-Noskov | Магазин носков</title>
+    <style>
+        /* --- CSS ПЕРЕМЕННЫЕ И СБРОС --- */
+        :root {
+            --primary: #2c3e50;
+            --accent: #e74c3c;     /* Красный */
+            --success: #27ae60;    /* Зеленый */
+            --bg-light: #f8f9fa;
+            --white: #ffffff;
+            --gold: #f1c40f;       /* Золотой для звезд */
+            --shadow: 0 4px 15px rgba(0,0,0,0.1);
+            --transition: 0.2s ease;
+            --font: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: var(--font); background-color: var(--bg-light); color: var(--primary); display: flex; flex-direction: column; min-height: 100vh; }
+        a { text-decoration: none; color: inherit; }
+        button { cursor: pointer; border: none; font-family: inherit; transition: var(--transition); user-select: none; }
+
+        /* --- ШАПКА --- */
+        header {
+            background: var(--primary);
+            color: var(--white);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        h1 { font-size: 1.4rem; font-weight: 700; letter-spacing: 0.5px; }
+        .cart-trigger {
+            background: var(--success);
+            color: var(--white);
+            padding: 0.6rem 1.2rem;
+            border-radius: 30px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 10px rgba(39, 174, 96, 0.3);
+        }
+
+        /* --- ЛЕНТА ТОВАРОВ (СКРОЛЛ) --- */
+        main { flex: 1; padding: 2rem 0; width: 100%; overflow: hidden; display: flex; flex-direction: column; justify-content: center; }
+        
+        .product-tape-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            padding: 20px 2rem;
+            scrollbar-width: none;
+        }
+        .product-tape-wrapper::-webkit-scrollbar { display: none; }
+
+        .product-tape {
+            display: flex;
+            gap: 20px;
+            width: max-content;
+            align-items: stretch;
+        }
+
+        /* --- КАРТОЧКА ТОВАРА --- */
+        .product-card {
+            background: var(--white);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            width: 280px;
+            flex-shrink: 0;
+            transition: transform 0.3s;
+        }
+        .product-card:hover { transform: translateY(-5px); }
+        
+        .product-img {
+            width: 100%;
+            aspect-ratio: 3 / 4;
+            object-fit: cover;
+            display: block;
+            border-bottom: 1px solid #eee;
+        }
+
+        .product-info { padding: 1.2rem; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+        
+        .desc-editable {
+            border: 1px dashed transparent;
+            padding: 4px;
+            min-height: 45px;
+            font-size: 0.9rem;
+            color: #666;
+            line-height: 1.4;
+            margin-bottom: 5px;
+        }
+        .desc-editable:focus { border-color: #aaa; outline: none; background: #fffbe6; }
+
+        .controls { margin-top: auto; display: flex; flex-direction: column; gap: 12px; }
+        
+        .size-row { display: flex; justify-content: space-between; align-items: center; }
+        select { padding: 6px; border-radius: 6px; border: 1px solid #ddd; background: #fff; cursor: pointer; font-size: 1rem; }
+        .price-tag { font-size: 1.3rem; font-weight: 800; color: var(--primary); }
+        
+        /* --- КНОПКИ --- */
+        .btns-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            height: 85px; 
+            justify-content: flex-end;
+        }
+
+        .btn-add {
+            background: var(--success);
+            color: var(--white);
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            width: 100%;
+        }
+        .btn-add:hover { background: #219150; }
+
+        .qty-control {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #e8f5e9;
+            border: 1px solid var(--success);
+            border-radius: 8px;
+            overflow: hidden;
+            height: 42px;
+        }
+        .qty-btn {
+            width: 40px;
+            height: 100%;
+            background: var(--success);
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .qty-btn:hover { background: #1e8449; }
+        .qty-val { font-weight: bold; font-size: 1.1rem; color: var(--primary); }
+
+        .btn-fast {
+            background: transparent;
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: bold;
+            width: 100%;
+        }
+        .btn-fast:hover { background: var(--accent); color: white; }
+
+        /* --- СЕКЦИЯ ОТЗЫВОВ (НОВОЕ) --- */
+        .reviews-section {
+            background: var(--white);
+            margin: 2rem 0;
+            padding: 3rem 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 3rem;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.05);
+        }
+
+        /* Левая часть: Рейтинг */
+        .rating-box {
+            text-align: center;
+            flex: 1;
+            min-width: 280px;
+        }
+        .stars {
+            color: var(--gold);
+            font-size: 3rem;
+            letter-spacing: 5px;
+            margin-bottom: 10px;
+        }
+        .rating-text {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        /* Правая часть: Карусель отзывов */
+        .review-carousel {
+            flex: 2;
+            min-width: 300px;
+            max-width: 700px;
+            text-align: center;
+            position: relative;
+            min-height: 140px; /* Чтобы не прыгало при смене текста */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .review-text {
+            font-size: 1.1rem;
+            font-style: italic;
+            color: #555;
+            line-height: 1.6;
+            transition: opacity 0.5s ease-in-out; /* Плавное исчезновение */
+            opacity: 1;
+        }
+        .review-text.fade-out { opacity: 0; }
+        
+        .review-author {
+            margin-top: 15px;
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 1rem;
+            transition: opacity 0.5s ease-in-out;
+            opacity: 1;
+        }
+        .review-author.fade-out { opacity: 0; }
+
+        /* --- КОРЗИНА --- */
+        .cart-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 101;
+            opacity: 0; visibility: hidden;
+            transition: var(--transition);
+        }
+        .cart-drawer {
+            position: fixed; top: 0; right: 0;
+            width: 100%; max-width: 400px; height: 100%;
+            background: var(--white);
+            z-index: 102;
+            transform: translateX(100%);
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            box-shadow: -5px 0 20px rgba(0,0,0,0.2);
+        }
+        
+        body.cart-open .cart-overlay { opacity: 1; visibility: visible; }
+        body.cart-open .cart-drawer { transform: translateX(0); }
+
+        .cart-header { padding: 1.5rem; background: var(--primary); color: var(--white); display: flex; justify-content: space-between; align-items: center; }
+        .close-cart { background: transparent; color: var(--white); font-size: 2rem; line-height: 1; }
+        .cart-items { flex: 1; overflow-y: auto; padding: 1.5rem; }
+        .cart-item { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid #eee; padding-bottom: 1rem; }
+        .cart-footer { padding: 1.5rem; border-top: 1px solid #eee; background: #fdfdfd; }
+        .total-row { display: flex; justify-content: space-between; font-size: 1.2rem; font-weight: bold; margin-bottom: 1rem; }
+        
+        .btn-pay {
+            display: block;
+            background: var(--primary);
+            color: var(--white);
+            text-align: center;
+            padding: 1rem;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        /* --- ПОДВАЛ --- */
+        footer { background: #e9ecef; padding: 2rem; text-align: center; margin-top: auto; }
+        footer p { margin-bottom: 1rem; color: #555; }
+        .btn-support { display: inline-block; background: var(--primary); color: var(--white); padding: 10px 25px; border-radius: 25px; }
+
+        @media (max-width: 700px) {
+            header { padding: 1rem; }
+            h1 { font-size: 1.1rem; }
+            .product-tape-wrapper { padding: 10px 1rem; } 
+            .reviews-section { flex-direction: column; padding: 2rem 1rem; gap: 1.5rem; }
+            .stars { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Nosikov-Mir-Noskov</h1>
+        <button class="cart-trigger" onclick="toggleCart()">
+            🛒 <span id="cartCount">0</span>
+        </button>
+    </header>
+
+    <main>
+        <div class="product-tape-wrapper">
+            <div class="product-tape" id="productTape">
+                </div>
+        </div>
+    </main>
+
+    <section class="reviews-section">
+        <div class="rating-box">
+            <div class="stars">★★★★★</div>
+            <div class="rating-text">Оценка нашего магазина 5.0</div>
+        </div>
+        
+        <div class="review-carousel">
+            <p class="review-text" id="reviewText">
+                «Это не просто носки, это какой-то тактильный оргазм! Мягкие, нежнейшие...»
+            </p>
+            <p class="review-author" id="reviewAuthor">
+                — Марина
+            </p>
+        </div>
+    </section>
+
+    <div class="cart-overlay" onclick="toggleCart()"></div>
+    <aside class="cart-drawer">
+        <div class="cart-header">
+            <h2>Корзина</h2>
+            <button class="close-cart" onclick="toggleCart()">&times;</button>
+        </div>
+        <div class="cart-items" id="cartItemsContainer">
+            <p style="text-align:center; color:#999; margin-top:20px;">Пока пусто...</p>
+        </div>
+        <div class="cart-footer">
+            <div class="total-row">
+                <span>Итого:</span>
+                <span id="cartTotal">0 руб.</span>
+            </div>
+            <a href="https://t.me/Taizeroin" target="_blank" class="btn-pay">Оплатить заказ</a>
+        </div>
+    </aside>
+
+    <footer>
+        <p>Желаем приятных покупок!</p>
+        <a href="https://t.me/Taizeroin" class="btn-support">Поддержка</a>
+    </footer>
+
+    <script>
+        // --- ДАННЫЕ ТОВАРОВ ---
+        const products = [
+            { id: 1, name: "Котофей (Не форс)", desc: "Козявчатый материал.", img: "./images/1.jpg" },
+            { id: 2, name: "Adidas x Rick Owens (Легит)", desc: "Никогда не зафорсятся.", img: "./images/2.jpg" },
+            { id: 3, name: "Веселый Nike", desc: "Для активных тренировок.", img: "./images/3.jpg" },
+            { id: 4, name: "4 в 1", desc: "4 легит пары по цене 1.", img: "./images/4.jpg" },
+            { id: 5, name: "Деловой горох", desc: "Строгий легит.", img: "./images/5.jpg" },
+            { id: 6, name: "11 по цене 1", desc: "Невидимы под обувью.", img: "./images/6.jpg" },
+            { id: 7, name: "Черно-Белые", desc: "Легендарная классика.", img: "./images/7.jpg" },
+            { id: 8, name: "Корзина легита", desc: "Максимальная мягкость.", img: "./images/8.jpg" },
+        ];
+
+        // --- ДАННЫЕ ОТЗЫВОВ ---
+        const reviews = [
+            { name: "Марина", text: "«Это не просто носки, это какой-то тактильный оргазм! Мягкие, нежнейшие, после стирки не сели и не полиняли. Теперь я ваш фанат навеки! 😍»" },
+            { name: "Алексей", text: "«Впервые купил носки, которые реально не сползают и не давят резинкой. Качество на высоте, чувствуется премиальный хлопок. Рекомендую всем, кто ценит комфорт»." },
+            { name: "Ольга", text: "«Боже, какие принты! В офисе все коллеги обзавидовались. Теперь каждый день выбираю носки под настроение как отдельный вид терапии. Спасибо за это чудо!»" },
+            { name: "Дмитрий", text: "«Заказал набор для спорта. Нога дышит, пятка усилена — всё, как обещали. Для бега и зала — идеальный вариант. Буду брать ещё»." },
+            { name: "Светлана", text: "«Упаковка просто люкс! Брала на подарок мужу, он в восторге. Выглядят очень дорого и стильно. Тот случай, когда реальность превзошла ожидания»." },
+            { name: "Иван", text: "«Наконец-то нашел магазин, где носки не превращаются в решето через неделю. Ношу уже месяц, а они как новые. Вот это я понимаю — качество!»" },
+            { name: "Елена", text: "«Ваши носки — это уют в чистом виде. Вечером после работы надеваю их и чувствую, как ноги отдыхают. Спасибо за вашу заботу о наших ножках!»" },
+            { name: "Павел", text: "«Классный магазин. Быстрая доставка, вежливый менеджер и, главное, товар просто пушка. Расцветки — огонь, состав — натуральнее некуда»." },
+            { name: "Кристина", text: "«Я раньше думала, что носки — это мелочь. Но после ваших поняла: это база! Теперь выбрасываю всё старое и забиваю комод только вашей продукцией»." },
+            { name: "Михаил", text: "«Строгая классика здесь на высоте. Под костюм и дорогие туфли подходят идеально. Тонкие, но прочные. Мужчины, берите, не пожалеете»." },
+            { name: "Виктория", text: "«Заказывала детские носочки — они такие милые и совсем не кусаются! Дочка в восторге от рисунков, а я спокойна за её комфорт»." },
+            { name: "Артем", text: "«Брал с собой в поход — выдержали всё! Ни одной мозоли, отлично отводят влагу. Настоящий тест-драйв пройден на 5 с плюсом»." },
+            { name: "Анна", text: "«Обожаю ваши лимитированные коллекции. Каждый раз что-то новенькое и креативное. Вы делаете мир ярче, начиная с наших пяток!»" },
+            { name: "Сергей", text: "«Приятно удивлен сервисом. Носки приехали в красивом боксе, ароматные, чистые. Видно, что люди любят свое дело. Респект!»" },
+            { name: "Юлия", text: "«Это самые фотогеничные носки в моей жизни! Сделала кучу сторис, все спрашивают, где купила. Сдаю ваш магазин с чистой совестью!»" },
+            { name: "Денис", text: "«У меня 45 размер, вечно проблема найти удобную посадку. Здесь же всё подошло идеально, не тянут и не деформируются. Топ!»" },
+            { name: "Наталья", text: "«Зимние махровые носки от вас — это спасение! Теплые, как валенки, но при этом изящные. Больше не мерзну дома»." },
+            { name: "Роман", text: "«Купил и себе, и жене, и родителям. Весь дом теперь в ваших носках. Качество объединяет! Спасибо за крутой продукт»." },
+            { name: "Екатерина", text: "«Цвета такие же сочные, как на фото. Никакого обмана. Очень радует состав — нога не потеет даже в жаркую погоду»." },
+            { name: "Андрей", text: "«Коротко: это лучшие носки, которые я когда-либо носил. Точка. Теперь только к вам»." }
+        ];
+
+        let cart = [];
+        let currentReviewIndex = 0;
+
+        // --- ЛОГИКА ЦЕН ---
+        function calculatePrice(size) {
+            size = parseInt(size);
+            if (size >= 37 && size <= 39) return 350;
+            if (size >= 40 && size <= 43) return 450;
+            if (size >= 44 && size <= 45) return 500;
+            return 350;
+        }
+
+        // --- РЕНДЕР ТОВАРОВ ---
+        const tape = document.getElementById('productTape');
+        
+        function renderProducts() {
+            tape.innerHTML = products.map(p => `
+                <div class="product-card" id="card-${p.id}">
+                    <img src="${p.img}" alt="${p.name}" class="product-img" onerror="this.src='https://via.placeholder.com/300x400?text=No+Photo'">
+                    
+                    <div class="product-info">
+                        <h3>${p.name}</h3>
+                        <div class="desc-editable" contenteditable="true" spellcheck="false">${p.desc}</div>
+                        
+                        <div class="controls">
+                            <div class="size-row">
+                                <label style="font-size:0.8rem; color:#666;">Размер:</label>
+                                <div class="price-tag" id="price-${p.id}">350 руб.</div>
+                            </div>
+                            
+                            <select id="select-${p.id}" onchange="handleSizeChange(${p.id})">
+                                ${generateSizeOptions()}
+                            </select>
+                            
+                            <div class="btns-container" id="btns-${p.id}">
+                                </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            products.forEach(p => updateButtonsUI(p.id));
+        }
+
+        function generateSizeOptions() {
+            let options = '';
+            for(let i=37; i<=45; i++) {
+                options += `<option value="${i}">${i}</option>`;
+            }
+            return options;
+        }
+
+        // --- УМНЫЕ КНОПКИ ---
+        function updateButtonsUI(id) {
+            const container = document.getElementById(`btns-${id}`);
+            const sizeSelect = document.getElementById(`select-${id}`);
+            const size = sizeSelect.value;
+            
+            const cartItem = cart.find(item => item.id === id && item.size === size);
+            const count = cartItem ? cartItem.count : 0;
+
+            if (count > 0) {
+                container.innerHTML = `
+                    <div class="qty-control">
+                        <button class="qty-btn" onclick="changeQty(${id}, -1)">−</button>
+                        <span class="qty-val">${count} шт</span>
+                        <button class="qty-btn" onclick="changeQty(${id}, 1)">+</button>
+                    </div>
+                    <button class="btn-fast" onclick="buyOneClick(${id})">Купить в 1 клик</button>
+                `;
+            } else {
+                container.innerHTML = `
+                    <button class="btn-add" onclick="changeQty(${id}, 1)">В корзину</button>
+                    <button class="btn-fast" onclick="buyOneClick(${id})">Купить в 1 клик</button>
+                `;
+            }
+            
+            const price = calculatePrice(size);
+            document.getElementById(`price-${id}`).innerText = `${price} руб.`;
+        }
+
+        function handleSizeChange(id) {
+            updateButtonsUI(id);
+        }
+
+        function changeQty(id, delta) {
+            const sizeSelect = document.getElementById(`select-${id}`);
+            const size = sizeSelect.value;
+            const card = document.getElementById(`card-${id}`);
+            const name = card.querySelector('h3').innerText;
+            const price = calculatePrice(size);
+
+            let itemIndex = cart.findIndex(item => item.id === id && item.size === size);
+
+            if (itemIndex > -1) {
+                cart[itemIndex].count += delta;
+                if (cart[itemIndex].count <= 0) {
+                    cart.splice(itemIndex, 1);
+                }
+            } else if (delta > 0) {
+                cart.push({ uid: Date.now(), id: id, name: name, size: size, count: 1, price: price });
+            }
+
+            updateButtonsUI(id);
+            updateCartDrawer();
+        }
+
+        function buyOneClick(id) {
+            changeQty(id, 1); 
+            window.open('https://t.me/Taizeroin', '_blank');
+        }
+
+        // --- КОРЗИНА ---
+        function toggleCart() {
+            document.body.classList.toggle('cart-open');
+        }
+
+        function updateCartDrawer() {
+            const container = document.getElementById('cartItemsContainer');
+            const countSpan = document.getElementById('cartCount');
+            const totalSpan = document.getElementById('cartTotal');
+
+            const totalCount = cart.reduce((sum, item) => sum + item.count, 0);
+            const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.count), 0);
+
+            countSpan.innerText = totalCount;
+            totalSpan.innerText = `${totalPrice} руб.`;
+
+            if (cart.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color:#999; margin-top:20px;">Пока пусто...</p>';
+                return;
+            }
+
+            container.innerHTML = cart.map(item => `
+                <div class="cart-item">
+                    <div class="cart-item-details">
+                        <h4>${item.name}</h4>
+                        <span style="font-size:0.85rem; color:#555;">Размер: ${item.size}</span>
+                        <div style="margin-top:4px; font-weight:bold;">${item.price} руб. × ${item.count} шт</div>
+                    </div>
+                    <button onclick="fullRemove(${item.uid}, ${item.id})" style="color:#e74c3c; font-size:1.5rem;">&times;</button>
+                </div>
+            `).join('');
+        }
+
+        function fullRemove(uid, productId) {
+            cart = cart.filter(item => item.uid !== uid);
+            updateCartDrawer();
+            updateButtonsUI(productId);
+        }
+
+        // --- РОТАТОР ОТЗЫВОВ ---
+        function startReviewRotator() {
+            const textField = document.getElementById('reviewText');
+            const authorField = document.getElementById('reviewAuthor');
+
+            // Устанавливаем первый отзыв сразу
+            textField.innerText = reviews[0].text;
+            authorField.innerText = "— " + reviews[0].name;
+
+            setInterval(() => {
+                // 1. Добавляем класс, чтобы текст "исчез"
+                textField.classList.add('fade-out');
+                authorField.classList.add('fade-out');
+
+                setTimeout(() => {
+                    // 2. Ждем пока исчезнет, меняем текст
+                    currentReviewIndex = (currentReviewIndex + 1) % reviews.length;
+                    const review = reviews[currentReviewIndex];
+                    
+                    textField.innerText = review.text;
+                    authorField.innerText = "— " + review.name;
+
+                    // 3. Убираем класс, чтобы текст "появился"
+                    textField.classList.remove('fade-out');
+                    authorField.classList.remove('fade-out');
+                }, 500); // 500ms соответствует transition в CSS
+
+            }, 5000); // Меняем каждые 5 секунд
+        }
+
+        // ЗАПУСК
+        renderProducts();
+        startReviewRotator();
+
+    </script>
+</body>
+</html>
